@@ -1,0 +1,496 @@
+﻿@model BikeStores_Website.Models.ViewModels.HomeViewModel
+@{
+    ViewBag.Title = "BikeStore Dashboard";
+}
+
+<div class="container">
+    <!-- Debug Information -->
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">
+            <h4>Error:</h4>
+            <p>@ViewBag.Error</p>
+        </div>
+    }
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            <h4>Success!</h4>
+            <p>@TempData["SuccessMessage"]</p>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            <h4>Error:</h4>
+            <p>@TempData["ErrorMessage"]</p>
+        </div>
+    }
+
+    @if (ViewBag.StaffCount != null)
+    {
+        <div class="alert alert-info">
+            <p>Debug Info: Staff: @ViewBag.StaffCount, Customers: @ViewBag.CustomerCount, Products: @ViewBag.ProductCount</p>
+        </div>
+    }
+
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card-custom">
+                <div class="card-header-custom">
+                    <h3 class="mb-0">🚴‍♂️ BikeStore Dashboard</h3>
+                </div>
+                <div class="card-body-custom">
+                    <p class="lead mb-0">Manage your bicycle store operations efficiently</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Staff Section -->
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card-custom h-100">
+                <div class="card-header-custom d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">👥 Staff Members</h5>
+                    <button class="btn btn-pink btn-sm" data-bs-toggle="modal" data-bs-target="#staffModal">
+                        + Add Staff
+                    </button>
+                </div>
+                <div class="card-body-custom">
+                    @if (Model.StaffList != null && Model.StaffList.Any())
+                    {
+                        <div id="staffCarousel">
+                            @foreach (var staff in Model.StaffList)
+                            {
+                                <div class="staff-item" style="display: none;">
+                                    <div class="text-center mb-3">
+                                        <div class="staff-avatar bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px; font-size: 2rem;">
+                                            @staff.first_name[0]@staff.last_name[0]
+                                        </div>
+                                    </div>
+                                    <h6 class="text-center mb-2">@staff.first_name @staff.last_name</h6>
+                                    <p class="text-center text-muted small mb-3">@staff.email</p>
+
+                                    <div class="staff-details">
+                                        <div class="row text-center mb-2">
+                                            <div class="col-6">
+                                                <small class="text-muted">Store</small>
+                                                <div class="fw-bold">@(staff.store?.store_name ?? "No Store")</div>
+                                            </div>
+                                            <div class="col-6">
+                                                <small class="text-muted">Phone</small>
+                                                <div class="fw-bold">@(string.IsNullOrEmpty(staff.phone) ? "N/A" : staff.phone)</div>
+                                            </div>
+                                        </div>
+                                        <div class="text-center mt-3">
+                                            <span class="badge bg-success">Active: @(staff.active == 1 ? "Yes" : "No")</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                        <div class="text-center mt-3 mb-2 d-flex justify-content-center align-items-center" style="height: 40px;">
+                            <button class="btn btn-pink btn-sm me-2" onclick="prevStaff()">← Previous</button>
+                            <button class="btn btn-pink btn-sm" onclick="nextStaff()">Next →</button>
+                        </div>
+
+                    }
+                    else
+                    {
+                        <div class="text-center py-4">
+                            <p class="text-muted">🚫 No staff data available</p>
+                            <button class="btn btn-pink btn-sm" data-bs-toggle="modal" data-bs-target="#staffModal">
+                                + Add First Staff
+                            </button>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Customers Section -->
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card-custom h-100">
+                <div class="card-header-custom d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">👤 Customers</h5>
+                    <button class="btn btn-pink btn-sm" data-bs-toggle="modal" data-bs-target="#customerModal">
+                        + Add Customer
+                    </button>
+                </div>
+                <div class="card-body-custom">
+                    @if (Model.CustomerList != null && Model.CustomerList.Any())
+                    {
+                        <div id="customerCarousel">
+                            @foreach (var customer in Model.CustomerList)
+                            {
+                                <div class="customer-item" style="display: none;">
+                                    <div class="text-center mb-3">
+                                        <div class="customer-avatar bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px; font-size: 2rem;">
+                                            @customer.first_name[0]@customer.last_name[0]
+                                        </div>
+                                    </div>
+                                    <h6 class="text-center mb-2">@customer.first_name @customer.last_name</h6>
+                                    <p class="text-center text-muted small mb-3">@customer.email</p>
+
+                                    <div class="customer-details">
+                                        <div class="row text-center mb-2">
+                                            <div class="col-6">
+                                                <small class="text-muted">Location</small>
+                                                <div class="fw-bold">@customer.city, @customer.state</div>
+                                            </div>
+                                            <div class="col-6">
+                                                <small class="text-muted">Phone</small>
+                                                <div class="fw-bold">@(string.IsNullOrEmpty(customer.phone) ? "N/A" : customer.phone)</div>
+                                            </div>
+                                        </div>
+                                        <div class="text-center mt-3">
+                                            <span class="badge bg-info">Zip: @customer.zip_code</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                        <div class="text-center mt-3 mb-2 d-flex justify-content-center align-items-center" style="height: 40px;">
+                            <button class="btn btn-pink btn-sm me-2" onclick="prevCustomer()">← Previous</button>
+                            <button class="btn btn-pink btn-sm" onclick="nextCustomer()">Next →</button>
+                        </div>
+
+
+                    }
+                    else
+                    {
+                        <div class="text-center py-4">
+                            <p class="text-muted">🚫 No customer data available</p>
+                            <button class="btn btn-pink btn-sm" data-bs-toggle="modal" data-bs-target="#customerModal">
+                                + Add First Customer
+                            </button>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Section -->
+        <div class="col-lg-4 col-md-12 mb-4">
+            <div class="card-custom h-100">
+                <div class="card-header-custom d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">🚲 Products</h5>
+                </div>
+                <div class="card-body-custom">
+                    <!-- Filter Section at the top -->
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <select id="brandFilter" class="form-control form-control-custom">
+                                <option value="">All Brands</option>
+                                @if (Model.Brands != null)
+                                {
+                                    foreach (var brand in Model.Brands)
+                                    {
+                                        <option value="@brand.brand_id">@brand.brand_name</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <select id="categoryFilter" class="form-control form-control-custom">
+                                <option value="">All Categories</option>
+                                @if (Model.Categories != null)
+                                {
+                                    foreach (var category in Model.Categories)
+                                    {
+                                        <option value="@category.category_id">@category.category_name</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                    </div>
+
+                    @if (Model.ProductList != null && Model.ProductList.Any())
+                    {
+                        <div id="productCarousel">
+                            @foreach (var product in Model.ProductList)
+                            {
+                                <div class="product-item" style="display: none;">
+                                    <!-- Product Image  -->
+                                    <div class="text-center mb-3">
+                                        @{
+                                            var imagePath = BikeStores_Website.Models.ImageHelper.GetImagePath(
+                                                BikeStores_Website.Models.ImageHelper.GetProductImage(product.product_name)
+                                            );
+                                        }
+                                        <div class="product-image-container" style="width: 100px; height: 80px; margin: 0 auto; border: 2px solid #e91e63; border-radius: 6px; overflow: hidden; background: #f8f9fa;">
+                                            @if (!string.IsNullOrEmpty(imagePath))
+                                            {
+                                                <img src="@imagePath"
+                                                     alt="@product.product_name"
+                                                     style="width: 100%; height: 100%; object-fit: contain; padding: 2px;"
+                                                     class="product-img">
+                                            }
+                                            else
+                                            {
+                                                <span class="text-pink d-flex align-items-center justify-content-center" style="width: 100%; height: 100%; font-size: 2rem;">🚲</span>
+                                            }
+                                        </div>
+                                    </div>
+
+                                    <h6 class="text-center mb-2">@product.product_name</h6>
+                                    <div class="text-center mb-3">
+                                        @if (!string.IsNullOrEmpty(product.brand?.brand_name))
+                                        {
+                                            <span class="badge bg-primary me-1">@product.brand.brand_name</span>
+                                        }
+                                        @if (!string.IsNullOrEmpty(product.category?.category_name))
+                                        {
+                                            <span class="badge bg-secondary">@product.category.category_name</span>
+                                        }
+                                    </div>
+
+                                    <div class="product-details">
+                                        <div class="row text-center mb-2">
+                                            <div class="col-6">
+                                                <small class="text-muted">Price</small>
+                                                <div class="fw-bold text-success">R @product.list_price.ToString("F2")</div>
+                                            </div>
+                                            <div class="col-6">
+                                                <small class="text-muted">Year</small>
+                                                <div class="fw-bold">@product.model_year</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                        
+                        <div class="text-center mt-2 mb-0 d-flex justify-content-center align-items-center" style="height: 40px;">
+                            <button class="btn btn-pink btn-sm me-2" onclick="prevProduct()">← Previous</button>
+                            <button class="btn btn-pink btn-sm" onclick="nextProduct()">Next →</button>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-4">
+                            <p class="text-muted">🚫 No product data available</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons Row -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card-custom">
+                    <div class="card-body-custom text-center">
+                        <a href="@Url.Action("Index", "Maintain")" class="btn btn-outline-pink me-2">
+                            <i class="bi bi-gear"></i> Manage Records
+                        </a>
+                        <a href="@Url.Action("Index", "Reports")" class="btn btn-outline-pink">
+                            <i class="bi bi-graph-up"></i> View Reports
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Staff Modal -->
+    <div class="modal fade" id="staffModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header-custom">
+                    <h5 class="modal-title">➕ Add New Staff</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                @using (Html.BeginForm("CreateStaff", "Home", FormMethod.Post, new { id = "staffForm" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <input type="text" name="first_name" class="form-control form-control-custom" placeholder="First Name" required>
+                        </div>
+                        <div class="mb-3">
+                            <input type="text" name="last_name" class="form-control form-control-custom" placeholder="Last Name" required>
+                        </div>
+                        <div class="mb-3">
+                            <input type="email" name="email" class="form-control form-control-custom" placeholder="Email" required>
+                        </div>
+                        <div class="mb-3">
+                            <input type="text" name="phone" class="form-control form-control-custom" placeholder="Phone">
+                        </div>
+                        <div class="mb-3">
+                            <select name="store_id" class="form-control form-control-custom" required>
+                                <option value="1">Santa Cruz Bikes</option>
+                                <option value="2">Baldwin Bikes</option>
+                                <option value="3">Rowlett Bikes</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer modal-footer-custom">
+                        <button type="button" class="btn btn-outline-pink" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-pink">Create Staff</button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Customer Modal -->
+    <div class="modal fade" id="customerModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header-custom">
+                    <h5 class="modal-title">➕ Add New Customer</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                @using (Html.BeginForm("CreateCustomer", "Home", FormMethod.Post, new { id = "customerForm" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <input type="text" name="first_name" class="form-control form-control-custom" placeholder="First Name" required>
+                        </div>
+                        <div class="mb-3">
+                            <input type="text" name="last_name" class="form-control form-control-custom" placeholder="Last Name" required>
+                        </div>
+                        <div class="mb-3">
+                            <input type="email" name="email" class="form-control form-control-custom" placeholder="Email">
+                        </div>
+                        <div class="mb-3">
+                            <input type="text" name="phone" class="form-control form-control-custom" placeholder="Phone">
+                        </div>
+                        <div class="mb-3">
+                            <input type="text" name="city" class="form-control form-control-custom" placeholder="City">
+                        </div>
+                        <div class="mb-3">
+                            <input type="text" name="state" class="form-control form-control-custom" placeholder="State">
+                        </div>
+                    </div>
+                    <div class="modal-footer modal-footer-custom">
+                        <button type="button" class="btn btn-outline-pink" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-pink">Create Customer</button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    @section scripts {
+        <script>
+        // Carousel functionality
+        let currentStaffIndex = 0;
+        let currentCustomerIndex = 0;
+        let currentProductIndex = 0;
+
+        $(document).ready(function () {
+            // Initialize carousels
+            showStaffItem(currentStaffIndex);
+            showCustomerItem(currentCustomerIndex);
+            showProductItem(currentProductIndex);
+
+            // Product filtering
+            $('#brandFilter, #categoryFilter').change(function () {
+                var brandId = $('#brandFilter').val();
+                var categoryId = $('#categoryFilter').val();
+
+                $.post('@Url.Action("FilterProducts", "Home")', {
+                    brandId: brandId,
+                    categoryId: categoryId
+                }, function (data) {
+                    $('#productCarousel').html(data);
+                    // Reinitialize product carousel after filtering
+                    currentProductIndex = 0;
+                    showProductItem(currentProductIndex);
+                });
+            });
+
+            // Auto-close modals on successful form submission
+            $('#staffForm').on('submit', function() {
+                setTimeout(function() {
+                    $('#staffModal').modal('hide');
+                }, 1000);
+            });
+
+            $('#customerForm').on('submit', function() {
+                setTimeout(function() {
+                    $('#customerModal').modal('hide');
+                }, 1000);
+            });
+        });
+
+        // Staff Carousel Functions
+        function showStaffItem(index) {
+            $('.staff-item').hide();
+            if ($('.staff-item').length > 0) {
+                $('.staff-item').eq(index).show();
+            }
+        }
+
+        function nextStaff() {
+            const staffItems = $('.staff-item');
+            if (staffItems.length > 0) {
+                currentStaffIndex = (currentStaffIndex + 1) % staffItems.length;
+                showStaffItem(currentStaffIndex);
+            }
+        }
+
+        function prevStaff() {
+            const staffItems = $('.staff-item');
+            if (staffItems.length > 0) {
+                currentStaffIndex = (currentStaffIndex - 1 + staffItems.length) % staffItems.length;
+                showStaffItem(currentStaffIndex);
+            }
+        }
+
+        // Customer Carousel Functions
+        function showCustomerItem(index) {
+            $('.customer-item').hide();
+            if ($('.customer-item').length > 0) {
+                $('.customer-item').eq(index).show();
+            }
+        }
+
+        function nextCustomer() {
+            const customerItems = $('.customer-item');
+            if (customerItems.length > 0) {
+                currentCustomerIndex = (currentCustomerIndex + 1) % customerItems.length;
+                showCustomerItem(currentCustomerIndex);
+            }
+        }
+
+        function prevCustomer() {
+            const customerItems = $('.customer-item');
+            if (customerItems.length > 0) {
+                currentCustomerIndex = (currentCustomerIndex - 1 + customerItems.length) % customerItems.length;
+                showCustomerItem(currentCustomerIndex);
+            }
+        }
+
+        // Product Carousel Functions
+        function showProductItem(index) {
+            $('.product-item').hide();
+            if ($('.product-item').length > 0) {
+                $('.product-item').eq(index).show();
+            }
+        }
+
+        function nextProduct() {
+            const productItems = $('.product-item');
+            if (productItems.length > 0) {
+                currentProductIndex = (currentProductIndex + 1) % productItems.length;
+                showProductItem(currentProductIndex);
+            }
+        }
+
+        function prevProduct() {
+            const productItems = $('.product-item');
+            if (productItems.length > 0) {
+                currentProductIndex = (currentProductIndex - 1 + productItems.length) % productItems.length;
+                showProductItem(currentProductIndex);
+            }
+        }
+        </script>
+    }

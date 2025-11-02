@@ -1,0 +1,93 @@
+﻿@model BikeStores_Website.Models.customer
+
+@{
+    ViewBag.Title = "Edit Customer";
+}
+
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card-custom">
+                <div class="card-header-custom">
+                    <h3 class="mb-0">✏️ Edit Customer</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @using (Html.BeginForm())
+    {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(model => model.customer_id)
+
+        <div class="card-custom">
+            <div class="card-body-custom">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            @Html.LabelFor(model => model.first_name, "First Name", new { @class = "form-label" })
+                            @Html.TextBoxFor(model => model.first_name, new { @class = "form-control form-control-custom", required = "required" })
+                            @Html.ValidationMessageFor(model => model.first_name)
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            @Html.LabelFor(model => model.last_name, "Last Name", new { @class = "form-label" })
+                            @Html.TextBoxFor(model => model.last_name, new { @class = "form-control form-control-custom", required = "required" })
+                            @Html.ValidationMessageFor(model => model.last_name)
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            @Html.LabelFor(model => model.email, "Email", new { @class = "form-label" })
+                            @Html.TextBoxFor(model => model.email, new { @class = "form-control form-control-custom", type = "email" })
+                            @Html.ValidationMessageFor(model => model.email)
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            @Html.LabelFor(model => model.phone, "Phone", new { @class = "form-label" })
+                            @Html.TextBoxFor(model => model.phone, new { @class = "form-control form-control-custom" })
+                            @Html.ValidationMessageFor(model => model.phone)
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            @Html.LabelFor(model => model.city, "City", new { @class = "form-label" })
+                            @Html.TextBoxFor(model => model.city, new { @class = "form-control form-control-custom" })
+                            @Html.ValidationMessageFor(model => model.city)
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            @Html.LabelFor(model => model.state, "State", new { @class = "form-label" })
+                            @Html.TextBoxFor(model => model.state, new { @class = "form-control form-control-custom" })
+                            @Html.ValidationMessageFor(model => model.state)
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            @Html.LabelFor(model => model.zip_code, "Zip Code", new { @class = "form-label" })
+                            @Html.TextBoxFor(model => model.zip_code, new { @class = "form-control form-control-custom" })
+                            @Html.ValidationMessageFor(model => model.zip_code)
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer modal-footer-custom">
+                <a href="@Url.Action("Index")" class="btn btn-outline-pink">❌ Cancel</a>
+                <button type="submit" class="btn btn-pink">💾 Save Changes</button>
+            </div>
+        </div>
+    }
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

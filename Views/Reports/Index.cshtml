@@ -1,0 +1,323 @@
+﻿@model BikeStores_Website.Models.ViewModels.ReportsViewModel
+@{
+    ViewBag.Title = "Reports";
+}
+
+<div class="container">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card-custom">
+                <div class="card-header-custom">
+                    <h3 class="mb-0">📊 Reports & Analytics</h3>
+                </div>
+                <div class="card-body-custom">
+                    <p class="lead mb-0">Generate business intelligence reports for your bicycle store</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Report Generator -->
+        <div class="col-lg-8 mb-4">
+            <div class="card-custom">
+                <div class="card-header-custom">
+                    <h5 class="mb-0">📈 Report Generator</h5>
+                </div>
+                <div class="card-body-custom">
+                    @using (Html.BeginForm("Index", "Reports", FormMethod.Get))
+                    {
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Report Type</label>
+                                @Html.DropDownList("reportType", new SelectList(new[]
+                                {
+
+                                    new { Value = "Sales", Text = "📊 Sales Report" },
+                                    new { Value = "StaffPerformance", Text = "👥 Staff Performance" },
+                                    new { Value = "CustomerOrders", Text = "👤 Customer Orders" },
+                                    new { Value = "ProductSales", Text = "🚲 Product Sales" },
+                                    
+
+                                }, "Value", "Text", Model.SelectedReportType), new { @class = "form-control form-control-custom" })
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">File Format </label>
+                                <select name="fileType" class="form-control form-control-custom">
+                                    <option value="PDF">📄 PDF Document</option>
+                                    <option value="CSV">📊 CSV Spreadsheet</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">File Name </label>
+                            <input type="text" name="fileName" class="form-control form-control-custom"
+                                   value="@Model.FileName" placeholder="Enter file name (without extension)" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Description (Bonus Feature)</label>
+                            <textarea name="description" class="form-control form-control-custom" rows="3"
+                                      placeholder="Add a description for this report...">@Model.Description</textarea>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" name="actionType" value="Preview" class="btn btn-outline-pink">
+                                👁️ Preview Report
+                            </button>
+                            <button type="submit" name="actionType" value="Generate" class="btn btn-pink">
+                                📥 Generate & Download
+                            </button>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Report Preview -->
+            @if (Model.ChartLabels != null && Model.ChartData != null)
+            {
+                <div class="card-custom mt-4">
+                    <div class="card-header-custom d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">🔍 Report Preview</h5>
+                        <span class="badge-pink">@Model.SelectedReportType</span>
+                    </div>
+                    <div class="card-body-custom">
+                        <canvas id="reportChart" width="400" height="200"></canvas>
+
+                        <div class="table-responsive mt-4">
+                            <table class="table table-striped table-custom">
+                                <thead>
+                                    <tr>
+                                        @foreach (var header in Model.TableHeaders)
+                                        {
+                                            <th>@header</th>
+                                        }
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var row in Model.TableRows)
+                                    {
+                                        <tr>
+                                            @foreach (var cell in row)
+                                            {
+                                                <td>@cell</td>
+                                            }
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Report Archive -->
+        <div class="col-lg-4 mb-4">
+            <div class="card-custom">
+                <div class="card-header-custom d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">📁 Report Archive</h5>
+                    <div>
+                        <span class="badge-pink">@((Model.Archive?.Count ?? 0) + " reports")</span>
+                        @if (Model.Archive?.Count > 0)
+                        {
+                            @Html.ActionLink("Clear All", "ClearArchive", "Reports", null, new
+                            {
+                                @class = "btn btn-outline-danger btn-sm ms-2",
+                                onclick = "return confirm('Are you sure you want to clear ALL reports from the archive? This cannot be undone.');"
+                            })
+                        }
+                    </div>
+                </div>
+                <div class="card-body-custom">
+                    <!-- Display Messages -->
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            <i class="fas fa-check-circle me-2"></i>@TempData["SuccessMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="fas fa-exclamation-circle me-2"></i>@TempData["ErrorMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    @if (Model.Archive != null && Model.Archive.Any())
+                    {
+                        foreach (var report in Model.Archive)
+                        {
+                            <div class="list-item-custom mb-3 p-3 border rounded bg-light">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-1">@report.FileName.@report.FileType.ToLower()</h6>
+                                        <small class="text-muted">@report.ReportType • @report.FileType • @report.GeneratedDate.ToString("yyyy-MM-dd HH:mm")</small>
+                                        @if (!string.IsNullOrEmpty(report.Description))
+                                        {
+                                            <br />
+                                            <small class="text-muted">@report.Description</small>
+                                        }
+                                    </div>
+                                    <div class="btn-group" role="group">
+                                        <!-- View -->
+                                        @Html.ActionLink("👁️", "ViewReport", "Reports",
+                                            new { fileName = report.FileName },
+                                            new { @class = "btn btn-outline-info btn-sm", target = "_blank", title = "View Report" })
+
+                                        <!-- Download -->
+                                        @Html.ActionLink("📥", "Download", "Reports",
+                                            new { fileName = report.FileName },
+                                            new { @class = "btn btn-outline-pink btn-sm", title = "Download Report" })
+
+                                        <!-- Delete -->
+                                        @using (Html.BeginForm("Delete", "Reports", FormMethod.Post, new { onsubmit = "return confirm('Are you sure you want to delete this report?');", style = "display: inline;" }))
+                                        {
+                                            @Html.Hidden("fileName", report.FileName)
+                                            <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete Report">🗑️</button>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center py-4">
+                            <p class="text-muted">No reports generated yet</p>
+                            <small class="text-muted">Generate your first report to see it here</small>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        @section scripts {
+            <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+            <script>
+        const chartLabels = @Html.Raw(Json.Encode(Model.ChartLabels));
+        const chartData = @Html.Raw(Json.Encode(Model.ChartData));
+        const reportType = "@Model.SelectedReportType";
+
+        // Color palettes for different chart types
+        const barColors = [
+            'rgba(233, 30, 99, 0.8)',   // Pink
+            'rgba(33, 150, 243, 0.8)',  // Blue
+            'rgba(76, 175, 80, 0.8)',   // Green
+            'rgba(255, 193, 7, 0.8)',   // Yellow
+            'rgba(156, 39, 176, 0.8)',  // Purple
+            'rgba(244, 67, 54, 0.8)',   // Red
+            'rgba(0, 188, 212, 0.8)',   // Cyan
+            'rgba(139, 195, 74, 0.8)',  // Light Green
+            'rgba(255, 152, 0, 0.8)',   // Orange
+            'rgba(121, 85, 72, 0.8)',   // Brown
+            'rgba(96, 125, 139, 0.8)',  // Blue Grey
+            'rgba(233, 30, 99, 0.6)'    // Light Pink
+        ];
+
+        const pieColors = [
+            'rgba(233, 30, 99, 0.8)',   // Pink
+            'rgba(33, 150, 243, 0.8)',  // Blue
+            'rgba(76, 175, 80, 0.8)',   // Green
+            'rgba(255, 193, 7, 0.8)',   // Yellow
+            'rgba(156, 39, 176, 0.8)',  // Purple
+            'rgba(244, 67, 54, 0.8)',   // Red
+            'rgba(0, 188, 212, 0.8)',   // Cyan
+            'rgba(139, 195, 74, 0.8)',  // Light Green
+            'rgba(255, 152, 0, 0.8)',   // Orange
+            'rgba(121, 85, 72, 0.8)',   // Brown
+            'rgba(96, 125, 139, 0.8)',  // Blue Grey
+            'rgba(233, 30, 99, 0.6)',   // Light Pink
+            'rgba(33, 150, 243, 0.6)',  // Light Blue
+            'rgba(76, 175, 80, 0.6)',   // Light Green
+            'rgba(255, 193, 7, 0.6)'    // Light Yellow
+        ];
+
+        if (chartLabels && chartData && chartLabels.length > 0 && chartData.length > 0) {
+            const ctx = document.getElementById('reportChart').getContext('2d');
+
+            const isPieChart = reportType === 'ProductSales' || reportType === 'StaffPerformance';
+
+            const chartConfig = {
+                type: isPieChart ? 'pie' : 'bar',
+                data: {
+                    labels: chartLabels,
+                    datasets: [{
+                        label: getChartLabel(),
+                        data: chartData,
+                        backgroundColor: isPieChart ? pieColors.slice(0, chartLabels.length) : barColors.slice(0, chartLabels.length),
+                        borderColor: isPieChart ? pieColors.map(color => color.replace('0.8', '1').replace('0.6', '1')) : barColors.map(color => color.replace('0.8', '1')),
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: isPieChart ? 'right' : 'top',
+                            labels: {
+                                font: {
+                                    size: 12
+                                }
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: getChartTitle(),
+                            font: {
+                                size: 16,
+                                weight: 'bold'
+                            }
+                        }
+                    },
+                    scales: isPieChart ? {} : {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return 'R ' + value.toLocaleString();
+                                }
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                maxRotation: 45,
+                                minRotation: 45
+                            }
+                        }
+                    }
+                }
+            };
+
+            new Chart(ctx, chartConfig);
+        } else {
+            // Show message if no data
+            document.getElementById('reportChart').innerHTML =
+                '<div class="text-center py-4"><p class="text-muted">No data available for this report</p></div>';
+        }
+
+        function getChartLabel() {
+            switch(reportType) {
+                case 'Sales': return 'Monthly Sales (R)';
+                case 'StaffPerformance': return 'Revenue (R)';
+                case 'CustomerOrders': return 'Total Spent (R)';
+                case 'ProductSales': return 'Units Sold';
+                default: return 'Data';
+            }
+        }
+
+        function getChartTitle() {
+            switch(reportType) {
+                case 'Sales': return 'Monthly Sales Overview (Last 12 Months)';
+                case 'StaffPerformance': return 'Top Performing Staff by Revenue';
+                case 'CustomerOrders': return 'Top Customers by Total Spending';
+                case 'ProductSales': return 'Top Selling Products by Units Sold';
+                default: return 'Report Chart';
+            }
+        }
+            </script>
+        }

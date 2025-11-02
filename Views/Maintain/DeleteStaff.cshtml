@@ -1,0 +1,47 @@
+﻿@model BikeStores_Website.Models.staff
+
+@{
+    ViewBag.Title = "Delete Staff";
+}
+
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card-custom">
+                <div class="card-header-custom">
+                    <h3 class="mb-0">🗑️ Delete Staff Member</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-custom">
+        <div class="card-header-custom bg-danger text-white">
+            <h5 class="mb-0">⚠️ Are you sure you want to delete this staff member?</h5>
+        </div>
+        <div class="card-body-custom">
+            <div class="row">
+                <div class="col-md-6">
+                    <h6>Staff Information:</h6>
+                    <p><strong>Name:</strong> @Model.first_name @Model.last_name</p>
+                    <p><strong>Email:</strong> @Model.email</p>
+                    <p><strong>Phone:</strong> @(string.IsNullOrEmpty(Model.phone) ? "N/A" : Model.phone)</p>
+                </div>
+                <div class="col-md-6">
+                    <h6>Store Information:</h6>
+                    <p><strong>Store:</strong> @(Model.store?.store_name ?? "No Store")</p>
+                    <p><strong>Status:</strong> <span class="badge @(Model.active == 1 ? "bg-success" : "bg-secondary")">@(Model.active == 1 ? "Active" : "Inactive")</span></p>
+                </div>
+            </div>
+
+            @using (Html.BeginForm())
+            {
+                @Html.AntiForgeryToken()
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-danger">🗑️ Confirm Delete</button>
+                    <a href="@Url.Action("Index")" class="btn btn-outline-pink">❌ Cancel</a>
+                </div>
+            }
+        </div>
+    </div>
+</div>

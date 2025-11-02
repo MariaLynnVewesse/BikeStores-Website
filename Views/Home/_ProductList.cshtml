@@ -1,0 +1,27 @@
+﻿@model List<BikeStores_Website.Models.product>
+
+@if (Model != null && Model.Any())
+{
+    foreach (var product in Model)
+    {
+        <div class="list-item-custom">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <h6 class="mb-1 text-pink">@product.product_name</h6>
+                    <small class="text-muted">Brand: @product.brand.brand_name</small><br>
+                    <small class="text-muted">Category: @product.category.category_name</small><br>
+                    <small class="text-muted">Year: @product.model_year</small>
+                </div>
+                <div class="text-end">
+                    <strong class="text-pink">R @product.list_price.ToString("F2")</strong>
+                </div>
+            </div>
+        </div>
+    }
+}
+else
+{
+    <div class="text-center py-4">
+        <p class="text-muted">🚫 No products found matching your criteria</p>
+    </div>
+}
